@@ -1,0 +1,23 @@
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123 Safari/537.36';
+
+function doGet(e) {
+  const url = (e.parameter.url || '').trim();
+  if (!url) {
+    return ContentService.createTextOutput('Missing url')
+      .setMimeType(ContentService.MimeType.TEXT);
+  }
+  const resp = UrlFetchApp.fetch(url, {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    headers: {
+      'User-Agent': UA,
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+    }
+  });
+  const out = ContentService.createTextOutput(resp.getContentText());
+  out.setMimeType(ContentService.MimeType.HTML);
+  // Add CORS
+  out.setHeader('Access-Control-Allow-Origin', '*');
+  out.setHeader('Cache-Control', 'no-store');
+  return out;
+}
